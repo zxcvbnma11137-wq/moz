@@ -45,10 +45,12 @@ function getParts() {
 const parts = getParts();
 const validCode = c => CODES.includes(c);
 
-if (parts.length === 1 && validCode(parts[0])) qrPage(parts[0]);
-else if (parts.length === 4 && validCode(parts[0]) && parts[1] === "moz" && parts[2] === "moz" && parts[3] === "banana") morsePage();
-else if (parts.length === 3 && parts[0] === "banana" && parts[1] === "zombie" && parts[2] === "bardi") winPage();
-else puzzlePage();
+function route() {
+  if (parts.length === 1 && validCode(parts[0])) qrPage(parts[0]);
+  else if (parts.length === 4 && validCode(parts[0]) && parts[1] === "moz" && parts[2] === "moz" && parts[3] === "banana") morsePage();
+  else if (parts.length === 3 && parts[0] === "banana" && parts[1] === "zombie" && parts[2] === "bardi") winPage();
+  else puzzlePage();
+}
 
 document.addEventListener("contextmenu", e => { if (!document.body.classList.contains("win") && !document.body.classList.contains("puz")) e.preventDefault(); });
 
@@ -522,6 +524,7 @@ function winPage() {
 
   render();
 }
+route(); // آخر از همه اجرا می‌شود تا همهٔ ثابت‌ها (مثل MORSE) تعریف شده باشند
 </script>
 </body>
 </html>
