@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>moz</title>
+<style>
+html,body{margin:0;min-height:100%;background:#000}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+/* ================= تنظیمات ================= */
+const SITE = "https://zxcvbnma11137-wq.github.io/moz/";
+// کدهای چهار ذوزنقه (اگر با عکس خودت فرق دارد اینجا عوض کن)
+const CODES = ["5726", "8094", "6317", "2485"];
+// ۰ = دیده نمی‌شود، هرچه بیشتر، کد واضح‌تر (۴ = خیلی محو)
+const FAINT = 4;
+
+const MORSE_LINES = [
+  "شما برنده چالش شدید",
+  "",
+  "لطفا از صفحه بعدی که برایتان باز میشود عکس بگیرید و در پیوی ادمین زامبی دانلود ارسال کنید",
+  "",
+  "شما با وارد شدن به این سایت رسما برنده خواهید شد:",
+  SITE + "banana/zombie/bardi"
+];
+
+/* ================= مسیریابی ================= */
+// GitHub Pages برای آدرس‌هایی مثل /moz/1435 فایل 404.html را نشان می‌دهد؛
+// پس همین فایل باید یک بار هم با نام 404.html آپلود شود.
+function getParts() {
+  const q = new URLSearchParams(location.search).get("p"); // برای تست محلی: ?p=1435
+  let rest;
+  if (q !== null) rest = q;
+  else {
+    const p = location.pathname, i = p.indexOf("/moz/");
+    rest = i >= 0 ? p.slice(i + 5) : "";
+  }
+  return rest.split("/").filter(Boolean);
+}
+const parts = getParts();
+const validCode = c => CODES.includes(c);
+
+if (parts.length === 1 && validCode(parts[0])) qrPage(parts[0]);
+else if (parts.length === 4 && validCode(parts[0]) && parts[1] === "moz" && parts[2] === "moz" && parts[3] === "banana") morsePage();
+else if (parts.length === 3 && parts[0] === "banana" && parts[1] === "zombie" && parts[2] === "bardi") winPage();
+else puzzlePage();
+
+document.addEventListener("contextmenu", e => { if (!document.body.classList.contains("win")) e.preventDefault(); });
+
+/* ================= ۱) صفحه معما ================= */
+function puzzlePage() {
+  const W = 768, H = 512;
+  const c = document.createElement("canvas");
+  c.width = W; c.height = H;
+  c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000";
+  document.getElementById("app").appendChild(c);
+  const x = c.getContext("2d");
+
+  // پس‌زمینه و درخشش اطراف
+  let g = x.createRadialGradient(W / 2, H * .55, 20, W / 2, H * .55, W * .62);
+  g.addColorStop(0, "#222"); g.addColorStop(.55, "#393939"); g.addColorStop(1, "#0b0b0b");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+
+  // ذوزنقه
+  x.fillStyle = "#1b1b1b";
+  x.beginPath();
+  x.moveTo(213, 92); x.lineTo(556, 92); x.lineTo(716, 410); x.lineTo(55, 410);
+  x.closePath(); x.fill();
+
+  // کد (خیلی کم‌رنگ و محو)
+  const code = CODES[Math.floor(Math.random() * CODES.length)];
+  const base = 27, txt = base + FAINT;
+  const col = "rgb(" + txt + "," + txt + "," + txt + ")";
+  x.save();
+  x.font = "bold 150px Arial, Helvetica, sans-serif";
+  x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 7;
+  x.translate(W / 2, 255);
+  x.transform(1, 0, 0, .95, 0, 0);
+  if ("letterSpacing" in x) x.letterSpacing = "10px";
+  x.fillText(code, 0, 0);
+  x.restore();
+
+  // وینیت گوشه‌ها
+  g = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .75);
+  g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)");
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+}
+
+/* ================= ۲) صفحه کیوآرکد ================= */
+function qrPage(code) {
+  document.body.style.background = "#fff";
+  const app = document.getElementById("app");
+  app.style.cssText = "position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff";
+  const box = document.createElement("div");
+  app.appendChild(box);
+  const size = Math.min(320, Math.floor(Math.min(innerWidth, innerHeight) * .8));
+  new QRCode(box, {
+    text: SITE + code + "/moz/moz/banana",
+    width: size, height: size,
+    colorDark: "#000", colorLight: "#fff",
+    correctLevel: QRCode.CorrectLevel.M
+  });
+}
+
+/* ================= ۳) صفحه کد مورس ================= */
+const MORSE = {
+  "ا":".-","ب":"-...","پ":".--.","ت":"-","ث":"-.-.","ج":".---","چ":"---.","ح":"....","خ":"-..-",
+  "د":"-..","ذ":"...-","ر":".-.","ز":"--..","ژ":"--.","س":"...","ش":"----","ص":".-.-","ض":"-...-",
+  "ط":"..-","ظ":"-.--","ع":"---","غ":"..-.","ف":"..-..","ق":"--.-","ک":"-.-","گ":"--.--",
+  "ل":".-..","م":"--","ن":"-.","و":".--","ه":".","ی":"..",
+  "a":".-","b":"-...","c":"-.-.","d":"-..","e":".","f":"..-.","g":"--.","h":"....","i":"..","j":".---",
+  "k":"-.-","l":".-..","m":"--","n":"-.","o":"---","p":".--.","q":"--.-","r":".-.","s":"...","t":"-",
+  "u":"..-","v":"...-","w":".--","x":"-..-","y":"-.--","z":"--..",
+  "0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----.",
+  ":":"---...","/":"-..-.",".":".-.-.-","-":"-....-"
+};
+function normFa(s) {
+  return s.replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/[آأإ]/g, "ا")
+          .replace(/[ۀة]/g, "ه").replace(/\u200c/g, "").toLowerCase();
+}
+function morsePage() {
+  const app = document.getElementById("app");
+  app.style.cssText = "min-height:100vh;background:#000";
+  const dpr = window.devicePixelRatio || 1;
+  const cw = Math.min(innerWidth, 900), pad = 22;
+  const R = 3.5, DW = 17, GS = 6, GL = 18, GW = 44, LH = 20, PG = 30;
+
+  // چیدمان
+  const items = []; // {x,y,sym}
+  let x = pad, y = pad + 8;
+  const maxW = cw - pad;
+  MORSE_LINES.forEach(line => {
+    if (!line.trim()) { y += PG; x = pad; return; }
+    normFa(line).split(/\s+/).forEach((word, wi) => {
+      if (wi > 0 || x > pad) x += GW - GL;
+      [...word].forEach(ch => {
+        const m = MORSE[ch]; if (!m) return;
+        const w = [...m].reduce((a, s) => a + (s === "." ? 2 * R : DW) + GS, 0) - GS;
+        if (x + w > maxW) { x = pad; y += LH + 12; }
+        let cx = x;
+        [...m].forEach(s => {
+          const sw = s === "." ? 2 * R : DW;
+          items.push({ x: cx, y, s, sw });
+          cx += sw + GS;
+        });
+        x = cx - GS + GL;
+      });
+    });
+    x = pad; y += LH + 14;
+  });
+  const ch = y + pad;
+  const c = document.createElement("canvas");
+  c.width = cw * dpr; c.height = ch * dpr;
+  c.style.cssText = "display:block;margin:0 auto;width:" + cw + "px;height:" + ch + "px;-webkit-touch-callout:none;touch-action:pan-y";
+  app.appendChild(c);
+  const g = c.getContext("2d"); g.scale(dpr, dpr);
+  g.fillStyle = "#000"; g.fillRect(0, 0, cw, ch);
+  g.fillStyle = "#e9e9e9";
+  items.forEach(it => {
+    if (it.s === ".") { g.beginPath(); g.arc(it.x + R, it.y, R, 0, 7); g.fill(); }
+    else { g.beginPath(); g.roundRect ? g.roundRect(it.x, it.y - R, it.sw, 2 * R, R) : g.rect(it.x, it.y - R, it.sw, 2 * R); g.fill(); }
+  });
+}
+
+/* ================= ۴) صفحه برنده ================= */
+function winPage() {
+  document.body.classList.add("win");
+  document.body.style.cssText = "background:#0a0710;-webkit-user-select:auto;user-select:auto";
+  const LS = "moz_state_v1";
+  const DEF = {
+    site: { title: "شما برنده شدید!", msg: "چالش زامبی دانلود را حل کردید. این‌جا قلمرو برنده‌هاست؛ بازی کنید و جشن بگیرید.", accent: "#9dff2e", confetti: true },
+    game: { difficulty: "normal", snake: true, memory: true, click: true, wrap: false },
+    users: [], current: null, adminHash: null
+  };
+  let S;
+  try {
+    const r = JSON.parse(localStorage.getItem(LS) || "{}");
+    S = { site: { ...DEF.site, ...r.site }, game: { ...DEF.game, ...r.game }, users: r.users || [], current: r.current || null, adminHash: r.adminHash || null };
+  } catch (e) { S = JSON.parse(JSON.stringify(DEF)); }
+  const save = () => { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) {} };
+  let admin = false, stopGame = () => {};
+
+  const esc = s => String(s).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const $ = (s, r = document) => r.querySelector(s);
+  const el = (t, a = {}, h = "") => { const e = document.createElement(t); Object.assign(e, a); e.innerHTML = h; return e; };
+  const rnd = n => Math.floor(Math.random() * n);
+  async function hash(s) {
+    try {
+      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("moz|" + s));
+      return [...new Uint8Array(b)].map(v => v.toString(16).padStart(2, "0")).join("");
+    } catch (e) { let h = 5381; for (const ch of "moz|" + s) h = ((h << 5) + h + ch.charCodeAt(0)) | 0; return "f" + h; }
+  }
+
+  const st = el("style", {}, `
+  :root{--a:#9dff2e}
+  *{box-sizing:border-box}
+  body.win{font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;color:#f3eefc;overflow-x:hidden}
+  #bg{position:fixed;inset:0;z-index:-2;background:
+     radial-gradient(60vmax 40vmax at 15% 10%,color-mix(in srgb,var(--a) 22%,transparent),transparent 60%),
+     radial-gradient(50vmax 40vmax at 90% 80%,#7a1fff44,transparent 60%),#0a0710}
+  #bg::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff06 0 1px,transparent 1px 4px)}
+  #conf{position:fixed;inset:0;z-index:-1;pointer-events:none;width:100%;height:100%}
+  main{max-width:880px;margin:0 auto;padding:28px 18px 90px}
+  .hero{text-align:center;padding:34px 0 18px}
+  .cup{font-size:76px;display:inline-block;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(0 0 22px var(--a))}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(-4deg)}}
+  h1{font-size:clamp(34px,8vw,64px);margin:8px 0 10px;font-weight:900;letter-spacing:-.5px;color:var(--a);text-shadow:0 0 24px color-mix(in srgb,var(--a) 55%,transparent)}
+  .hero p{max-width:560px;margin:0 auto;line-height:2;color:#cfc6e4}
+  .who{margin-top:16px;font-size:14px;color:#a79bc4}
+  .who b{color:#fff}
+  .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:26px 0}
+  button{font:inherit;cursor:pointer}
+  .card{flex:1 1 200px;max-width:260px;background:#ffffff0d;border:1px solid #ffffff22;border-radius:18px;padding:18px;text-align:center;color:inherit;transition:transform .15s,border-color .15s}
+  .card:hover{transform:translateY(-4px);border-color:var(--a)}
+  .card .e{font-size:40px;display:block;margin-bottom:6px}
+  .card small{display:block;color:#a79bc4;margin-top:4px}
+  .btn{background:var(--a);color:#10130a;border:0;border-radius:12px;padding:10px 18px;font-weight:700}
+  .btn.ghost{background:transparent;color:#fff;border:1px solid #ffffff44}
+  .btn.red{background:#ff4d6d;color:#fff}
+  #stage{margin-top:8px;text-align:center}
+  #stage canvas{max-width:100%;border:2px solid var(--a);border-radius:14px;background:#000;touch-action:none}
+  .hud{display:flex;justify-content:space-between;max-width:340px;margin:8px auto;color:#cfc6e4}
+  .pad{display:grid;grid-template-columns:repeat(3,64px);gap:6px;justify-content:center;margin:10px auto;direction:ltr}
+  .pad button{height:52px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff12;color:#fff;font-size:20px}
+  .mem{display:grid;gap:8px;max-width:340px;margin:10px auto}
+  .mem button{aspect-ratio:1;font-size:30px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff12;color:#fff}
+  .mem button.up{background:color-mix(in srgb,var(--a) 30%,#000)}
+  .mem button.ok{background:color-mix(in srgb,var(--a) 55%,#000);border-color:var(--a)}
+  #clk{width:96px;height:96px;border-radius:50%;border:0;background:var(--a);color:#10130a;font-size:34px;font-weight:900;position:relative}
+  .play{position:relative;height:210px;max-width:340px;margin:10px auto;border:2px dashed #ffffff33;border-radius:14px}
+  #adm{position:fixed;bottom:16px;left:16px;z-index:5;border-radius:50%;width:48px;height:48px;border:1px solid #ffffff44;background:#000a;color:#fff;font-size:20px}
+  .ov{position:fixed;inset:0;z-index:10;background:#000c;display:flex;align-items:center;justify-content:center;padding:14px}
+  .box{background:#160f24;border:1px solid #ffffff2a;border-radius:18px;padding:20px;width:min(520px,100%);max-height:88vh;overflow:auto}
+  .box h3{margin:0 0 12px;color:var(--a)}
+  .box label{display:block;margin:12px 0 4px;font-size:13px;color:#a79bc4}
+  .box input[type=text],.box input[type=password],.box textarea,.box select{width:100%;padding:10px;border-radius:10px;border:1px solid #ffffff33;background:#0006;color:#fff;font:inherit}
+  .box input[type=color]{width:64px;height:38px;border:0;background:none}
+  .tabs{display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap}
+  .tabs button{padding:7px 12px;border-radius:10px;border:1px solid #ffffff33;background:none;color:#fff}
+  .tabs button.on{background:var(--a);color:#10130a;border-color:var(--a)}
+  .u{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #ffffff15}
+  .u span{flex:1}
+  .u .tag{color:#ff4d6d;font-size:12px}
+  .chk{display:flex;align-items:center;gap:8px;margin:10px 0}
+  .note{font-size:12px;color:#a79bc4;line-height:1.8;margin-top:12px}
+  .ban{text-align:center;padding:90px 20px}
+  .ban h1{color:#ff4d6d;text-shadow:0 0 24px #ff4d6d66}
+  `);
+  document.head.appendChild(st);
+  const root = document.getElementById("app");
+
+  /* --- رنگ و کانفتی --- */
+  const applyAccent = () => document.documentElement.style.setProperty("--a", S.site.accent);
+  const cv = el("canvas", { id: "conf" }); document.body.appendChild(cv);
+  const cx = cv.getContext("2d"); let P = [], raf = 0;
+  function sizeConf() { cv.width = innerWidth; cv.height = innerHeight; }
+  addEventListener("resize", sizeConf); sizeConf();
+  function burst(n = 140) {
+    if (!S.site.confetti) return;
+    const cols = [S.site.accent, "#ff4d6d", "#ffd23f", "#7a5cff", "#35e0ff", "#ffffff"];
+    for (let i = 0; i < n; i++) P.push({ x: innerWidth / 2 + (Math.random() - .5) * 200, y: innerHeight * .25, vx: (Math.random() - .5) * 12, vy: -Math.random() * 10 - 2, s: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4, c: cols[rnd(cols.length)], life: 220 + rnd(80) });
+    if (!raf) loop();
+  }
+  function loop() {
+    cx.clearRect(0, 0, cv.width, cv.height);
+    P = P.filter(p => p.life-- > 0 && p.y < cv.height + 20);
+    P.forEach(p => { p.vy += .22; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.r += p.vr; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c; cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); cx.restore(); });
+    raf = P.length ? requestAnimationFrame(loop) : 0;
+    if (!raf) cx.clearRect(0, 0, cv.width, cv.height);
+  }
+
+  /* --- رندر اصلی --- */
+  const me = () => S.users.find(u => u.name === S.current);
+  function render() {
+    stopGame(); stopGame = () => {};
+    applyAccent();
+    root.innerHTML = '<div id="bg"></div>';
+    const u = me();
+    if (u && u.banned) {
+      root.appendChild(el("main", { className: "ban" }, `<div style="font-size:70px">🚫</div><h1>دسترسی شما مسدود شد</h1><p>مالک سایت این حساب را بن کرده است.</p>`));
+      addAdminBtn(); return;
+    }
+    const m = el("main");
+    m.innerHTML = `
+      <section class="hero">
+        <div class="cup">🏆</div>
+        <h1>${esc(S.site.title)}</h1>
+        <p>${esc(S.site.msg)}</p>
+        <div class="who">${u ? `بازیکن: <b>${esc(u.name)}</b>` : ""}</div>
+      </section>
+      <div class="row" id="cards"></div>
+      <div id="stage"></div>`;
+    root.appendChild(m);
+    const defs = [
+      ["snake", "🐍", "مار زامبی", snake], ["memory", "🧠", "حافظه", memory], ["click", "👆", "کلیک سریع", clicker]
+    ];
+    const cards = $("#cards", m);
+    defs.forEach(([k, e, n, fn]) => {
+      if (!S.game[k]) return;
+      const b = el("button", { className: "card" }, `<span class="e">${e}</span><b>${n}</b><small>حالت: ${{ easy: "آسان", normal: "معمولی", hard: "سخت" }[S.game.difficulty]}</small>`);
+      b.onclick = () => { stopGame(); const st = $("#stage"); st.innerHTML = ""; fn(st); st.scrollIntoView({ behavior: "smooth" }); };
+      cards.appendChild(b);
+    });
+    const cb = el("button", { className: "card" }, `<span class="e">🎉</span><b>جشن!</b><small>کانفتی بریز</small>`);
+    cb.onclick = () => burst(160); cards.appendChild(cb);
+    addAdminBtn();
+    if (!u) askName(); else burst(180);
+  }
+  function addAdminBtn() {
+    const b = el("button", { id: "adm", title: "ورود مالک", textContent: "👑" });
+    b.onclick = adminLogin; root.appendChild(b);
+  }
+
+  /* --- ورود بازیکن --- */
+  function askName() {
+    const o = el("div", { className: "ov" }, `<div class="box"><h3>اسمت چیه؟</h3>
+      <input type="text" id="nm" maxlength="20" placeholder="نام بازیکن">
+      <p class="note" id="er" style="color:#ff4d6d"></p>
+      <button class="btn" id="go" style="margin-top:10px;width:100%">ورود به سایت</button></div>`);
+    document.body.appendChild(o);
+    const go = () => {
+      const n = $("#nm", o).value.trim();
+      if (!n) { $("#er", o).textContent = "یک نام وارد کن."; return; }
+      let u = S.users.find(x => x.name === n);
+      if (!u) { u = { name: n, banned: false, joined: Date.now() }; S.users.push(u); }
+      S.current = n; save(); o.remove(); render();
+    };
+    $("#go", o).onclick = go; $("#nm", o).onkeydown = e => e.key === "Enter" && go();
+  }
+
+  /* --- ورود مالک --- */
+  function adminLogin() {
+    if (admin) return adminPanel();
+    const first = !S.adminHash;
+    const o = el("div", { className: "ov" }, `<div class="box"><h3>${first ? "ساخت رمز مالک" : "ورود مالک سایت"}</h3>
+      <p class="note">${first ? "این رمز فقط روی همین مرورگر ذخیره می‌شود. اولین کسی که رمز بسازد مالک است؛ پس خودت اول رمز بساز." : ""}</p>
+      <input type="password" id="pw" placeholder="رمز">
+      <p class="note" id="er" style="color:#ff4d6d"></p>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn" id="ok" style="flex:1">${first ? "ذخیره رمز" : "ورود"}</button><button class="btn ghost" id="cn">بستن</button></div></div>`);
+    document.body.appendChild(o);
+    $("#cn", o).onclick = () => o.remove();
+    const go = async () => {
+      const p = $("#pw", o).value; if (!p) return;
+      const h = await hash(p);
+      if (first) { S.adminHash = h; save(); admin = true; o.remove(); adminPanel(); }
+      else if (h === S.adminHash) { admin = true; o.remove(); adminPanel(); }
+      else $("#er", o).textContent = "رمز اشتباه است.";
+    };
+    $("#ok", o).onclick = go; $("#pw", o).onkeydown = e => e.key === "Enter" && go();
+    $("#pw", o).focus();
+  }
+
+  /* --- پنل مالک --- */
+  function adminPanel(tab = "site") {
+    document.querySelectorAll(".ov").forEach(n => n.remove());
+    const o = el("div", { className: "ov" }); const b = el("div", { className: "box" }); o.appendChild(b);
+    document.body.appendChild(o);
+    const tabs = [["site", "ظاهر سایت"], ["users", "کاربران"], ["games", "بازی‌ها"], ["tools", "ابزار"]];
+    const draw = () => {
+      b.innerHTML = `<h3>👑 پنل مالک</h3><div class="tabs">${tabs.map(t => `<button data-t="${t[0]}" class="${t[0] === tab ? "on" : ""}">${t[1]}</button>`).join("")}</div><div id="tb"></div>
+        <div style="display:flex;gap:8px;margin-top:16px"><button class="btn" id="cl" style="flex:1">ذخیره و بستن</button><button class="btn ghost" id="lo">خروج مالک</button></div>`;
+      b.querySelectorAll(".tabs button").forEach(x => x.onclick = () => { tab = x.dataset.t; draw(); });
+      $("#cl", b).onclick = () => { save(); o.remove(); render(); };
+      $("#lo", b).onclick = () => { admin = false; o.remove(); };
+      const tb = $("#tb", b);
+      if (tab === "site") {
+        tb.innerHTML = `<label>عنوان</label><input type="text" id="f1" value="${esc(S.site.title)}">
+          <label>متن تبریک</label><textarea id="f2" rows="3">${esc(S.site.msg)}</textarea>
+          <label>رنگ اصلی</label><input type="color" id="f3" value="${S.site.accent}">
+          <label class="chk"><input type="checkbox" id="f4" ${S.site.confetti ? "checked" : ""}> کانفتی فعال باشد</label>`;
+        $("#f1", tb).oninput = e => { S.site.title = e.target.value; };
+        $("#f2", tb).oninput = e => { S.site.msg = e.target.value; };
+        $("#f3", tb).oninput = e => { S.site.accent = e.target.value; applyAccent(); };
+        $("#f4", tb).onchange = e => { S.site.confetti = e.target.checked; };
+      }
+      if (tab === "users") {
+        tb.innerHTML = `<div id="ul">${S.users.length ? "" : '<p class="note">هنوز کاربری وارد نشده.</p>'}</div>
+          <label>افزودن کاربر</label><div style="display:flex;gap:8px"><input type="text" id="nu" placeholder="نام"><button class="btn" id="au">افزودن</button></div>
+          <p class="note">توجه: چون سرور ندارد، بن فقط روی همین مرورگر اثر دارد و بر اساس نام است.</p>`;
+        const ul = $("#ul", tb);
+        S.users.forEach((u, i) => {
+          const r = el("div", { className: "u" }, `<span>${esc(u.name)} ${u.banned ? '<i class="tag">بن‌شده</i>' : ""}</span>`);
+          const bb = el("button", { className: "btn " + (u.banned ? "" : "red"), textContent: u.banned ? "رفع بن" : "بن" });
+          bb.onclick = () => { u.banned = !u.banned; save(); draw(); };
+          const dd = el("button", { className: "btn ghost", textContent: "حذف" });
+          dd.onclick = () => { S.users.splice(i, 1); if (S.current === u.name) S.current = null; save(); draw(); };
+          r.append(bb, dd); ul.appendChild(r);
+        });
+        $("#au", tb).onclick = () => { const n = $("#nu", tb).value.trim(); if (n && !S.users.some(u => u.name === n)) { S.users.push({ name: n, banned: false, joined: Date.now() }); save(); draw(); } };
+      }
+      if (tab === "games") {
+        tb.innerHTML = `<label>سطح بازی‌ها</label><select id="d"><option value="easy">آسان</option><option value="normal">معمولی</option><option value="hard">سخت</option></select>
+          <label class="chk"><input type="checkbox" id="g1" ${S.game.snake ? "checked" : ""}> مار زامبی</label>
+          <label class="chk"><input type="checkbox" id="g2" ${S.game.memory ? "checked" : ""}> حافظه</label>
+          <label class="chk"><input type="checkbox" id="g3" ${S.game.click ? "checked" : ""}> کلیک سریع</label>
+          <label class="chk"><input type="checkbox" id="g4" ${S.game.wrap ? "checked" : ""}> حالت بی‌دیوار در مار</label>`;
+        $("#d", tb).value = S.game.difficulty;
+        $("#d", tb).onchange = e => { S.game.difficulty = e.target.value; };
+        [["g1", "snake"], ["g2", "memory"], ["g3", "click"], ["g4", "wrap"]].forEach(([id, k]) => $("#" + id, tb).onchange = e => { S.game[k] = e.target.checked; });
+      }
+      if (tab === "tools") {
+        tb.innerHTML = `<button class="btn ghost" id="t1" style="width:100%;margin:6px 0">ریختن کانفتی</button>
+          <button class="btn ghost" id="t2" style="width:100%;margin:6px 0">تغییر رمز مالک</button>
+          <button class="btn red" id="t3" style="width:100%;margin:6px 0">بازنشانی همهٔ تغییرات سایت</button>
+          <p class="note">همهٔ تغییرات روی خود مرورگر (localStorage) ذخیره می‌شوند و روی دستگاه بقیه دیده نمی‌شوند.</p>`;
+        $("#t1", tb).onclick = () => burst(160);
+        $("#t2", tb).onclick = () => { S.adminHash = null; admin = false; save(); o.remove(); adminLogin(); };
+        $("#t3", tb).onclick = () => { if (confirm("همه چیز به حالت اولیه برگردد؟")) { const h = S.adminHash; S = JSON.parse(JSON.stringify(DEF)); S.adminHash = h; save(); o.remove(); render(); } };
+      }
+    };
+    draw();
+  }
+
+  /* ================= بازی‌ها ================= */
+  const lvl = (a, b, c) => ({ easy: a, normal: b, hard: c }[S.game.difficulty]);
+
+  function snake(box) {
+    const N = 16, C = 20;
+    const cvs = el("canvas"); cvs.width = cvs.height = N * C;
+    const hud = el("div", { className: "hud" }, `<span>امتیاز: <b id="sc">0</b></span><span id="ms"></span>`);
+    const pad = el("div", { className: "pad" }, `<i></i><button data-d="U">▲</button><i></i><button data-d="L">◀</button><button data-d="D">▼</button><button data-d="R">▶</button>`);
+    box.append(hud, cvs, pad);
+    const g = cvs.getContext("2d");
+    const spd = lvl(150, 105, 70);
+    let s = [{ x: 8, y: 8 }, { x: 7, y: 8 }], d = { x: 1, y: 0 }, nd = d, score = 0, over = false, f;
+    const spawn = () => { let p; do p = { x: rnd(N), y: rnd(N) }; while (s.some(q => q.x === p.x && q.y === p.y)); return p; };
+    f = spawn();
+    const dirs = { U: { x: 0, y: -1 }, D: { x: 0, y: 1 }, L: { x: -1, y: 0 }, R: { x: 1, y: 0 } };
+    const turn = k => { const n = dirs[k]; if (n && !(n.x === -d.x && n.y === -d.y)) nd = n; };
+    const key = e => { const m = { ArrowUp: "U", ArrowDown: "D", ArrowLeft: "L", ArrowRight: "R" }[e.key]; if (m) { e.preventDefault(); turn(m); } };
+    addEventListener("keydown", key);
+    pad.querySelectorAll("button").forEach(b => b.onclick = () => turn(b.dataset.d));
+    let tx, ty;
+    cvs.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; });
+    cvs.addEventListener("touchend", e => {
+      const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+      turn(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "R" : "L") : (dy > 0 ? "D" : "U"));
+    });
+    const draw = () => {
+      g.fillStyle = "#050505"; g.fillRect(0, 0, N * C, N * C);
+      g.fillStyle = "#ff4d6d"; g.beginPath(); g.arc(f.x * C + C / 2, f.y * C + C / 2, C / 2 - 3, 0, 7); g.fill();
+      s.forEach((p, i) => { g.fillStyle = i ? S.site.accent : "#fff"; g.fillRect(p.x * C + 1, p.y * C + 1, C - 2, C - 2); });
+    };
+    const tick = () => {
+      if (over) return;
+      d = nd;
+      let h = { x: s[0].x + d.x, y: s[0].y + d.y };
+      if (S.game.wrap) { h.x = (h.x + N) % N; h.y = (h.y + N) % N; }
+      else if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N) return end();
+      if (s.some(p => p.x === h.x && p.y === h.y)) return end();
+      s.unshift(h);
+      if (h.x === f.x && h.y === f.y) { score++; $("#sc", box).textContent = score; f = spawn(); }
+      else s.pop();
+      draw();
+    };
+    const end = () => { over = true; $("#ms", box).innerHTML = "باختی! <a href='#' id='rs' style='color:var(--a)'>دوباره</a>"; $("#rs", box).onclick = e => { e.preventDefault(); stopGame(); box.innerHTML = ""; snake(box); }; if (score >= 8) burst(100); };
+    const t = setInterval(tick, spd); draw();
+    stopGame = () => { clearInterval(t); removeEventListener("keydown", key); };
+  }
+
+  function memory(box) {
+    const emo = ["🧟", "🏆", "💀", "🔥", "👾", "⚡", "🎯", "🍌"];
+    const n = lvl(4, 6, 8);
+    const deck = [...emo.slice(0, n), ...emo.slice(0, n)].sort(() => Math.random() - .5);
+    const cols = n === 4 ? 4 : 4;
+    const hud = el("div", { className: "hud" }, `<span>حرکت: <b id="mv">0</b></span><span id="ms"></span>`);
+    const grid = el("div", { className: "mem" }); grid.style.gridTemplateColumns = `repeat(${cols},1fr)`;
+    box.append(hud, grid);
+    let open = [], moves = 0, done = 0, lock = false;
+    deck.forEach(e => {
+      const b = el("button", { textContent: "❔" });
+      b.onclick = () => {
+        if (lock || b.classList.contains("up") || b.classList.contains("ok")) return;
+        b.textContent = e; b.classList.add("up"); open.push([b, e]);
+        if (open.length === 2) {
+          moves++; $("#mv", box).textContent = moves;
+          const [[b1, e1], [b2, e2]] = open; open = [];
+          if (e1 === e2) { b1.className = b2.className = "ok"; if (++done === n) { $("#ms", box).textContent = "برنده شدی! 🎉"; burst(160); } }
+          else { lock = true; setTimeout(() => { b1.className = b2.className = ""; b1.textContent = b2.textContent = "❔"; lock = false; }, 700); }
+        }
+      };
+      grid.appendChild(b);
+    });
+  }
+
+  function clicker(box) {
+    const T = 10, need = lvl(35, 50, 65);
+    const hud = el("div", { className: "hud" }, `<span>کلیک: <b id="ck">0</b> / ${need}</span><span>زمان: <b id="tm">${T}</b></span>`);
+    const area = el("div", { className: "play" });
+    const btn = el("button", { id: "clk", textContent: "شروع" });
+    btn.style.cssText = "position:absolute;left:calc(50% - 48px);top:calc(50% - 48px)";
+    area.appendChild(btn); box.append(hud, area);
+    let c = 0, left = T, run = false, t;
+    const move = () => { if (S.game.difficulty === "easy") return; btn.style.left = rnd(area.clientWidth - 96) + "px"; btn.style.top = rnd(area.clientHeight - 96) + "px"; };
+    btn.onclick = () => {
+      if (!run) {
+        run = true; c = 0; left = T; btn.textContent = "👆";
+        t = setInterval(() => {
+          $("#tm", box).textContent = --left;
+          if (left <= 0) { clearInterval(t); run = false; btn.textContent = c >= need ? "🎉" : "دوباره"; if (c >= need) burst(160); }
+        }, 1000);
+        return;
+      }
+      c++; $("#ck", box).textContent = c; move();
+    };
+    stopGame = () => clearInterval(t);
+  }
+
+  render();
+}
+</script>
+</body>
+</html>
