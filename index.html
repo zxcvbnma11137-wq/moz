@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زامبی دانلود</title>
+<style>
+@import url('https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css');
+:root{--bg:#07090b;--card:#141d15;--line:#2c3d24;--toxic:#a6ff3a;--dim:#4f8c1f;--bone:#f3f5e6;--muted:#8a9480}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 20% -10%,rgba(166,255,58,.16),transparent 45%),radial-gradient(ellipse at 100% 10%,rgba(176,76,255,.14),transparent 45%),var(--bg);color:var(--bone);font-family:'Vazirmatn',Tahoma,sans-serif;display:flex;justify-content:center}
+.wrap{width:100%;max-width:440px;padding:24px 18px 40px;text-align:center}
+.brand{font-weight:800;font-size:22px;margin:6px 0 18px}.brand b{color:var(--toxic)}
+.card{background:linear-gradient(165deg,var(--card),#1c2a1c);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.ico{width:92px;height:92px;border-radius:22px;object-fit:cover;border:1px solid var(--dim);background:#0d130e}
+h1{font-size:20px;margin:12px 0 4px}.sub{color:var(--muted);font-size:13px;line-height:1.9}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 15px 'Vazirmatn',Tahoma,sans-serif;text-decoration:none;cursor:pointer;margin-top:12px}
+.go{background:linear-gradient(90deg,#a6ff3a,#7bd21f);color:#052008}
+.inst{background:linear-gradient(90deg,#7a2be8,#c04cff);color:#fff}
+.note{font-size:12px;color:var(--muted);line-height:2;margin-top:12px}
+.step{font-size:12.5px;color:#c9d2c0;line-height:2;text-align:right}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">زامبی <b>دانلود</b></div>
+
+  <div class="card" id="game" hidden>
+    <img class="ico" id="gi" alt="">
+    <h1 id="gn"></h1>
+    <div class="sub" id="gs"></div>
+    <a class="btn go" id="open" href="#">🎮 باز کردن بازی در زامبی دانلود</a>
+    <div class="note">اگر زامبی دانلود روی گوشی‌ات نصب است، همین دکمه بازی را مستقیم در برنامه باز می‌کند.</div>
+    <a class="note" id="alt" href="#" style="display:block;color:#7fb8ff;text-decoration:underline">باز نشد؟ این را امتحان کن</a>
+    <div class="note">اگر باز هم باز نشد، لینک را در مرورگر Chrome باز کن.</div>
+  </div>
+
+  <div class="card">
+    <div class="sub" style="font-weight:700;color:var(--bone);margin-bottom:4px">زامبی دانلود را نصب نداری؟</div>
+    <a class="btn inst" id="dl" href="#">⬇️ نصب زامبی دانلود</a>
+    <div class="note" id="ver">در حال دریافت آخرین نسخه...</div>
+    <div class="step" style="margin-top:10px">
+      ۱. فایل دانلودشده را باز کن.<br>
+      ۲. اگر اندروید خواست، اجازه‌ی «نصب از این مرورگر» را بده.<br>
+      ۳. بعد از نصب، دوباره همین لینک را بزن و «باز کردن بازی» را انتخاب کن.
+    </div>
+  </div>
+</div>
+
+<script>
+/* اطلاعات اتصال عمومی (کلید anon عمومی است) */
+const SB='https://knqlddlccioryczfgtny.supabase.co';
+const KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtucWxkZGxjY2lvcnljemZndG55Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzE1MDksImV4cCI6MjExMTgwNzUwOX0.X4Sd17UU33d_Dfxia-K7HSmcmSPZB3dfyhNNviLyCMQ';
+const H={apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'};
+const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const g=(new URLSearchParams(location.search).get('g')||'').trim();
+const isAndroid=/Android/i.test(navigator.userAgent);
+
+function intentUrl(id){
+  return isAndroid
+    ? 'intent://game/'+id+'#Intent;scheme=zombiedownload;package=com.zombie.store;end'
+    : 'zombiedownload://game/'+id;
+}
+(async()=>{
+  // آخرین نسخه‌ی خود زامبی دانلود
+  try{
+    const r=await (await fetch(SB+'/rest/v1/rpc/zd_store_latest',{method:'POST',headers:H,body:'{}'})).json();
+    if(r&&r.apk_url){
+      document.getElementById('dl').href=r.apk_url;
+      const mb=r.size_bytes?fa(Math.round(r.size_bytes/1048576))+' مگابایت':'';
+      document.getElementById('ver').textContent='آخرین نسخه'+(r.version_name?' '+fa(r.version_name):'')+(mb?' · '+mb:'');
+    }else{document.getElementById('ver').textContent='هنوز نسخه‌ای منتشر نشده است.';document.getElementById('dl').style.opacity=.5}
+  }catch(e){document.getElementById('ver').textContent='دریافت اطلاعات نسخه ممکن نشد؛ دوباره امتحان کن.'}
+  // اطلاعات بازی
+  if(!/^[0-9a-f-]{36}$/i.test(g))return;
+  try{
+    const q=SB+'/rest/v1/zd_apps?id=eq.'+g+'&select=name,icon_url,dev,genre,cat,installs,rating_sum,rating_count,size_bytes&limit=1';
+    const a=(await (await fetch(q,{headers:H})).json())[0];
+    if(!a)return;
+    document.getElementById('game').hidden=false;
+    document.getElementById('gi').src=a.icon_url||'';
+    document.getElementById('gn').textContent=a.name;
+    const rate=a.rating_count?(a.rating_sum/a.rating_count).toFixed(1):'—';
+    document.getElementById('gs').textContent=[a.dev,a.genre||a.cat,'★ '+fa(rate),fa(a.installs)+' نصب'].filter(Boolean).join(' · ');
+    document.title=a.name+' · زامبی دانلود';
+    document.getElementById('open').href=intentUrl(g);
+    document.getElementById('alt').href='zombiedownload://game/'+g;
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
