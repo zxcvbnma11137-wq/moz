@@ -17,8 +17,8 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 const SITE = "https://zxcvbnma11137-wq.github.io/moz/";
 // کدهای چهار ذوزنقه (اگر با عکس خودت فرق دارد اینجا عوض کن)
 const CODES = ["5726", "8094", "6317", "2485"];
-// ۰ = دیده نمی‌شود، هرچه بیشتر، کد واضح‌تر (۴ = خیلی محو)
-const FAINT = 4;
+// ۰ = دیده نمی‌شود، هرچه بیشتر کد واضح‌تر (۱۱ = محو ولی با نور زیاد خوانا)
+const FAINT = 11;
 
 const MORSE_LINES = [
   "شما برنده چالش شدید",
@@ -50,15 +50,14 @@ else if (parts.length === 4 && validCode(parts[0]) && parts[1] === "moz" && part
 else if (parts.length === 3 && parts[0] === "banana" && parts[1] === "zombie" && parts[2] === "bardi") winPage();
 else puzzlePage();
 
-document.addEventListener("contextmenu", e => { if (!document.body.classList.contains("win")) e.preventDefault(); });
+document.addEventListener("contextmenu", e => { if (!document.body.classList.contains("win") && !document.body.classList.contains("puz")) e.preventDefault(); });
 
 /* ================= ۱) صفحه معما ================= */
 function puzzlePage() {
   const W = 768, H = 512;
+  document.body.classList.add("puz");
   const c = document.createElement("canvas");
   c.width = W; c.height = H;
-  c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000";
-  document.getElementById("app").appendChild(c);
   const x = c.getContext("2d");
 
   // پس‌زمینه و درخشش اطراف
@@ -79,7 +78,7 @@ function puzzlePage() {
   x.save();
   x.font = "bold 150px Arial, Helvetica, sans-serif";
   x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 7;
+  x.fillStyle = col; x.shadowColor = col; x.shadowBlur = 3;
   x.translate(W / 2, 255);
   x.transform(1, 0, 0, .95, 0, 0);
   if ("letterSpacing" in x) x.letterSpacing = "10px";
@@ -90,6 +89,14 @@ function puzzlePage() {
   g = x.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, W * .75);
   g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(0,0,0,.55)");
   x.fillStyle = g; x.fillRect(0, 0, W, H);
+
+  // تبدیل به تصویر واقعی (PNG بدون افت کیفیت) تا با نگه داشتن، گزینهٔ ذخیره/دانلود مرورگر بیاید
+  const img = new Image();
+  img.alt = "moz";
+  img.draggable = true;
+  img.style.cssText = "position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;-webkit-user-select:auto;user-select:auto;-webkit-touch-callout:default";
+  img.src = c.toDataURL("image/png");
+  document.getElementById("app").appendChild(img);
 }
 
 /* ================= ۲) صفحه کیوآرکد ================= */
